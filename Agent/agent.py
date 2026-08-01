@@ -14,6 +14,7 @@ import asyncio
 import json
 import logging
 import os
+from pathlib import Path
 from typing import Any, Dict, Generator, List, Optional
 
 from openai import OpenAI
@@ -22,6 +23,17 @@ from Agent.session_manager import TurnData
 from Tools.tools_manager import ToolRegistry
 
 logger = logging.getLogger(__name__)
+
+# ── 加载 .env 文件（如存在）────────────────────────────────────────────
+
+_env_path = Path(__file__).resolve().parent.parent / ".env"
+if _env_path.exists():
+    with open(_env_path) as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _key, _val = _line.split("=", 1)
+                os.environ.setdefault(_key.strip(), _val.strip())
 
 # ── 配置 ──────────────────────────────────────────────────────────────────
 
